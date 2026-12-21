@@ -1,0 +1,44 @@
+Section,Item,Qty,Unit AED,Total AED,Price source,Notes,Amazon.ae link
+Parts + electronics,"DS3235 servo, 35 kg·cm",1,146,146.0,Product listing,"Shoulder (ch1). DSSERVO datasheet: 5 to 7.4V, 32 kg·cm and 2.1A stall at 6V, 40 x 20 x 38.5mm (measure it, horn spacers cover a shorter servo)",https://amazon.ae/Beffkkip-Digital-Servo-Metal-DS3235/dp/B08KDW4757
+Parts + electronics,"MG996R servos, pack of 4",1,60,60.0,Search results,"Base (ch0), elbow (ch2), gripper (ch4), one spare. Check each comes with a round metal 25T horn",https://www.amazon.ae/mg996r-servo/s?k=mg996r+servo
+Parts + electronics,"ESP32 development board (HiLetgo, micro USB)",1,34,34.0,Product listing,Powered only by the laptop USB cable,https://www.amazon.ae/HiLetgo-ESP-WROOM-32-Development-Microcontroller-Integrated/dp/B0718T232Z
+Parts + electronics,PCA9685 16 channel servo driver,1,40,40.0,Product listing,"I2C address 0x40, servo power through its screw terminal",https://www.amazon.ae/DollaTek-PCA9685-Channel-12-bit-Driver/dp/B0BKZC1XWR
+Parts + electronics,"12V 10A power adapter, 5.5x2.1 barrel",1,61,61.0,Product listing,Confirm ECAS certification with the seller,https://www.amazon.ae/Royal-Apex-Switching-Adapter-Converter/dp/B09837HGTL
+Parts + electronics,12A buck converter,1,72,72.0,Product listing,Set to 6.0V with the multimeter before any servo is plugged in,https://www.amazon.ae/DZS-Elec-Converter-Vehicular-Regulator/dp/B071CWMRYD
+Parts + electronics,"PETG filament 1.75mm, 1kg",1,75,75.0,Product listing,"Model needs about 430g, so one spool covers it plus reprints",https://www.amazon.ae/Filatech-PETG-Filament-Natural-1-75mm/dp/B07MCQLZDM
+Parts + electronics,"626 bearings (6x19x6mm), pack of 10",1,20,20.0,"Estimate, search link","Shoulder and elbow, 2 used",https://www.amazon.ae/miniature-ball-bearing/s?k=miniature+ball+bearing
+Parts + electronics,"Square swivel plate 76mm, 36mm bore, 58mm hole square (Lucywey 4 pack)",1,46,46.0,Estimate (similar 4 packs about AED 46),"The model and DXF use the 58mm hole square and 8mm height, measure yours first",https://www.amazon.ae/Lucywey-LUCY-WEI-Rotating-Turntable/dp/B088TR2KKZ
+Parts + electronics,"6mm 316 stainless steel rod, 100mm",1,29,29.0,Product listing,"Two axles of 13.5mm, plus spare for mistakes. Stainless cuts slower than mild steel, so let the 32 TPI blade do the work",https://www.amazon.ae/Diameter-Stainless-Material-Repairing-Soldering/dp/B09PR8D5VJ
+Parts + electronics,M3/M4/M5 button head bolt and nut kit (460 pcs),1,25.99,25.99,Product listing,"M3x10, M3x12, M3x16, M3x20, M4x16 and nuts all come from this kit",https://www.amazon.ae/hilitchi-460-piece-Stainless-Button-Assortment/dp/B06XRFKNPQ
+Parts + electronics,"M3x40 socket head bolts, 50 pcs",1,33,33.0,Product listing (from AED 33),4 used to join the two upper arm halves,https://www.amazon.ae/uxcell-Alloy-Steel-Socket-Screws/dp/B00W97R5KU
+Parts + electronics,"Emergency stop button, 22mm, latching, NC contact",1,32,32.0,Search results,Check the listing says NC (normally closed) and a DC rating of 10A or more,https://www.amazon.ae/emergency-push-button/s?k=emergency+push+button
+Parts + electronics,"Inline blade fuse holder, 18AWG, with 10A ATC fuse (2 pack)",1,80.78,80.78,Product listing,"Wire leads on both ends. The ecocstm 2 pack (same 18AWG, 10A spec) was about AED 35 in the Amazon.ae fuse holder category if it is back in stock",https://www.amazon.ae/Holder-Inline-Standard-Automotive-Lighting/dp/B0F21JXDZ2
+Parts + electronics,"18AWG silicone wire, red and black parallel, 60ft (Haerkn)",1,75.07,75.07,Product listing,"All 12V and 6V power wiring, about 9m of each colour so plenty spare",https://www.amazon.ae/Haerkn-Silicone-Electrical-Conductor-Parallel/dp/B07FMRDP87
+Parts + electronics,Panel DC jack 5.5x2.1 with 18AWG leads (pack),1,35,35.0,"Estimate, product link",Fits the 11.2mm hole in the back wall,https://www.amazon.ae/lkelyonewy-Threaded-Adapter-Connector-Dustproof/dp/B091PS6XQ4
+Parts + electronics,"Servo extension leads, assortment with 300mm and 500mm",1,35,35.0,"Estimate, search link","Shoulder 300mm, elbow 500mm, gripper 500mm, base none",https://www.amazon.ae/servo-extension-cable/s?k=servo+extension+cable
+Parts + electronics,"Dupont jumper wires female to female, 20cm",1,20,20.0,"Estimate, product link","4 used: 3V3, GND, SDA, SCL",https://www.amazon.ae/EDGELEC-Breadboard-1pin-1pin-Connector-Multicolored/dp/B07GCY6CH7
+Parts + electronics,"Micro USB DATA cable, 2m",1,20,20.0,"Estimate, product link","Must be a data cable, charge only cables will not show a COM port",https://www.amazon.ae/PremiumCord-Micro-Connection-Shielded-Length/dp/B07HY21RMG
+Parts + electronics,1000µF 16V electrolytic capacitors,1,20,20.0,"Estimate, product link",One goes across V+ and GND at the PCA9685 terminal,https://www.amazon.ae/uxcell-Capacitor-Aluminum-Electrolytic-Capacitors/dp/B08MZ42BYC
+Parts + electronics,"3M VHB double sided foam tape, 25mm x 3m",1,33.43,33.43,Product listing,"Holds the ESP32, PCA9685 and buck in the tray",https://www.amazon.ae/JZS-Double-Waterproof-Mounting-Adhesive/dp/B0C1YJDM7C
+Parts + electronics,"Super glue gel (Loctite, 2 x 2g)",1,25,25.0,Product listing,Locks the axles into the 6mm walls,https://www.amazon.ae/Loctite-2PK-Super-Glue-Gel/dp/B0041NTBZM
+Parts + electronics,"PVA wood glue, small bottle",1,20,20.0,Estimate,"Walls into the bottom plate, turntable discs together, corner blocks",https://www.amazon.ae/Gorilla-Wood-Glue-Ounce-Bottle/dp/B00HDM9I3S
+Parts + electronics,"Small zip ties, 100mm x 2.5mm, pack of 100",1,15,15.0,Product listing,Through the tray floor holes to tidy wires,https://www.amazon.ae/Al-FAKHAMA-Strength-Self-Locking-Mechanism/dp/B0CZ16K58D
+Parts + electronics,Electrical tape,1,8,8.0,Estimate,Wraps the servo extension joints so they cannot pull apart,
+Parts + electronics,"4mm MDF, about 1000 x 500mm",1,0,0.0,School,Confirm with the DT department,
+Tools,Bambu Lab A1 mini 3D printer,1,1299,1299.0,"Product listing (seen AED 969 to 1,299)","Prints every part, the biggest is 176mm on its 180mm bed. The full size A1 (about AED 1,600 to 2,200) is the upgrade if you want room for future projects",https://www.amazon.ae/Multi-Colour-20-Minute-High-Speed-Precision-Auto-Calibration/dp/B0CRYJBKQQ
+Tools,"Digital caliper, 150mm",1,43.4,43.4,Product listing,"Measuring servos, horns, swivel plate and axles before printing",https://amazon.ae/Vernier-Caliper-Electronic-Micrometer-Measuring/dp/B07MWW5K7G
+Tools,Multimeter (Uni-T UT33C+),1,66,66.0,Product listing,"Setting the buck to 6.0V, continuity checks",https://www.amazon.ae/Multi-Testers/b?ie=UTF8&node=12356030031
+Tools,Automatic wire stripper,1,39,39.0,Product listing,18AWG power wire,https://www.amazon.ae/Rubik-Stripper-Self-Adjusting-Automatic-Strippong/dp/B0CD3ZHK9R
+Tools,Flush cutters,1,12.5,12.5,Best sellers listing,"Trimming wire, zip ties and print stringing",https://www.amazon.ae/gp/bestsellers/home-improvement/12357043031
+Tools,Metric hex key set 1.5 to 10mm,1,30,30.0,"Estimate, search link",2.5mm key fits every M3 and M4 button head and socket head bolt here,https://www.amazon.ae/allen-range/s?k=allen+range
+Tools,"Precision screwdriver set with flat, Phillips and hex bits",1,25,25.0,"Estimate, product link",Screw terminals and servo horn screws,https://www.amazon.ae/Precision-Screwdriver-ShowTop-Multifunction-Electronics/dp/B08Z3DT4V1
+Tools,"Mini hacksaw, 32 TPI bimetal blade",1,25.5,25.5,Search results,Cutting the 6mm axles,https://www.amazon.ae/mini-wood-cutter/s?k=mini+wood+cutter
+Tools,Small bench vice (Yakamoz mini table vice),1,24.99,24.99,Product listing,Holding the rod while cutting. Clamps onto a table edge up to 35mm thick,https://www.amazon.ae/Yakamoz-Portable-Workbench-Crafts-Woodworking/dp/B0BYYYW9H7
+Tools,"Flat metal file, 8 inch (Tolsen)",1,11.13,11.13,Product listing,Squaring and chamfering axle ends,https://www.amazon.ae/Tolsen-8-Steel-Flat-file/dp/B08G84LZB7
+Tools,"Needle nose pliers, 160mm (Tolsen)",1,40,40.0,Product listing,"Holding nuts in their pockets, bending leads",https://www.amazon.ae/LONG-NOSE-PLIERS-160mm-6/dp/B00W0MA718
+Tools,Safety glasses,1,14.66,14.66,Product listing,Cutting steel and trimming,https://www.amazon.ae/safety-goggles-clear/s?k=safety+goggles+clear
+Tools,"Sandpaper assortment, 12 grits 120 to 3000 (Newkita)",1,30,30.0,Product listing,"Cleaning print faces and MDF edges (120 and 240 do most of it, the fine grits polish the axle ends)",https://www.amazon.ae/Newkita-Assortment-Sandpaper-Sanding-Sheets/dp/B0CP94PFNH
+
+Total,Parts + electronics,,,1061.27
+Total,Tools,,,1661.18
+Total,Everything,,,2722.45
