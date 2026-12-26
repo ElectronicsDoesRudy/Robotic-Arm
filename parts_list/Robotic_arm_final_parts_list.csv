@@ -1,11 +1,12 @@
 Section,Item,Qty,Unit AED,Total AED,Price source,Notes,Amazon.ae link
 Parts + electronics,"DS3235 servo, 35 kg·cm",1,146,146.0,Product listing,"Shoulder (ch1). DSSERVO datasheet: 5 to 7.4V, 32 kg·cm and 2.1A stall at 6V, 40 x 20 x 38.5mm (measure it, horn spacers cover a shorter servo)",https://amazon.ae/Beffkkip-Digital-Servo-Metal-DS3235/dp/B08KDW4757
-Parts + electronics,"MG996R servos, pack of 4",1,60,60.0,Search results,"Base (ch0), elbow (ch2), gripper (ch4), one spare. Check each comes with a round metal 25T horn",https://www.amazon.ae/mg996r-servo/s?k=mg996r+servo
+Parts + electronics,"MG996R servos, pack of 4",1,60,60.0,Search results,"V2: base (ch0) and elbow (ch2) only, the gripper is now an MG90S, so 2 spares. Check each comes with a round metal 25T horn",https://www.amazon.ae/mg996r-servo/s?k=mg996r+servo
+Parts + electronics,"MG90S metal gear micro servo, pack of 4 (V2 gripper)",1,78.68,78.68,Product listing,"V2 gripper (ch4), drives the rack w/ the printed 10T pinion. 22.8 x 12.2 x 28.5mm, about 2.0 to 2.5 kg·cm. 3 spares in the pack",https://www.amazon.ae/Beffkkip-Compact-Arduino-compatible-motion-control-projects/dp/B07L6FZVT1
 Parts + electronics,"ESP32 development board (HiLetgo, micro USB)",1,34,34.0,Product listing,Powered only by the laptop USB cable,https://www.amazon.ae/HiLetgo-ESP-WROOM-32-Development-Microcontroller-Integrated/dp/B0718T232Z
 Parts + electronics,PCA9685 16 channel servo driver,1,40,40.0,Product listing,"I2C address 0x40, servo power through its screw terminal",https://www.amazon.ae/DollaTek-PCA9685-Channel-12-bit-Driver/dp/B0BKZC1XWR
 Parts + electronics,"12V 10A power adapter, 5.5x2.1 barrel",1,61,61.0,Product listing,Confirm ECAS certification with the seller,https://www.amazon.ae/Royal-Apex-Switching-Adapter-Converter/dp/B09837HGTL
 Parts + electronics,12A buck converter,1,72,72.0,Product listing,Set to 6.0V with the multimeter before any servo is plugged in,https://www.amazon.ae/DZS-Elec-Converter-Vehicular-Regulator/dp/B071CWMRYD
-Parts + electronics,"PETG filament 1.75mm, 1kg",1,75,75.0,Product listing,"Model needs about 430g, so one spool covers it plus reprints",https://www.amazon.ae/Filatech-PETG-Filament-Natural-1-75mm/dp/B07MCQLZDM
+Parts + electronics,"PETG filament 1.75mm, 1kg",1,75,75.0,Product listing,"V2 model needs about 444g, so one spool covers it plus reprints",https://www.amazon.ae/Filatech-PETG-Filament-Natural-1-75mm/dp/B07MCQLZDM
 Parts + electronics,"626 bearings (6x19x6mm), pack of 10",1,20,20.0,"Estimate, search link","Shoulder and elbow, 2 used",https://www.amazon.ae/miniature-ball-bearing/s?k=miniature+ball+bearing
 Parts + electronics,"Square swivel plate 76mm, 36mm bore, 58mm hole square (Lucywey 4 pack)",1,46,46.0,Estimate (similar 4 packs about AED 46),"The model and DXF use the 58mm hole square and 8mm height, measure yours first",https://www.amazon.ae/Lucywey-LUCY-WEI-Rotating-Turntable/dp/B088TR2KKZ
 Parts + electronics,"6mm 316 stainless steel rod, 100mm",1,29,29.0,Product listing,"Two axles of 13.5mm, plus spare for mistakes. Stainless cuts slower than mild steel, so let the 32 TPI blade do the work",https://www.amazon.ae/Diameter-Stainless-Material-Repairing-Soldering/dp/B09PR8D5VJ
@@ -39,6 +40,6 @@ Tools,"Needle nose pliers, 160mm (Tolsen)",1,40,40.0,Product listing,"Holding nu
 Tools,Safety glasses,1,14.66,14.66,Product listing,Cutting steel and trimming,https://www.amazon.ae/safety-goggles-clear/s?k=safety+goggles+clear
 Tools,"Sandpaper assortment, 12 grits 120 to 3000 (Newkita)",1,30,30.0,Product listing,"Cleaning print faces and MDF edges (120 and 240 do most of it, the fine grits polish the axle ends)",https://www.amazon.ae/Newkita-Assortment-Sandpaper-Sanding-Sheets/dp/B0CP94PFNH
 
-Total,Parts + electronics,,,1061.27
+Total,Parts + electronics,,,1139.95
 Total,Tools,,,1661.18
-Total,Everything,,,2722.45
+Total,Everything,,,2801.13
