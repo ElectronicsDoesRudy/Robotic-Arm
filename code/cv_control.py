@@ -12,8 +12,8 @@ import argparse, time
 import cv2, serial
 import mediapipe as mp
 
-HOME = [90, 90, 90, 115]
-LIM = [(0, 180), (10, 170), (5, 175), (90, 140)]   # keep the same as the firmware table
+HOME = [90, 90, 90, 90]
+LIM = [(0, 180), (10, 170), (5, 175), (40, 140)]   # keep the same as the firmware table (V2 gripper)
 
 def lerp(v, a, b, lo, hi):
     t = min(max((v - a) / (b - a), 0.0), 1.0)

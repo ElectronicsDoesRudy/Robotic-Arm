@@ -3,7 +3,7 @@ import math
 from shapely.geometry import Polygon, Point, box as sbox, LineString
 from shapely.ops import unary_union
 from shapely import affinity
-from model import TOWER_BOLTS, TT_WIRE_HOLE, CORNERS, TRAY, P
+from model import TOWER_BOLTS, TT_WIRE_HOLE, TT_ENTRY, TT_CHANNEL, TT_D2, CORNERS, TRAY, P
 
 T = 4.0                         #MDF thickness
 BX0, BX1, BY = -180.0, 120.0, 125.0   #wall outer faces
@@ -16,7 +16,7 @@ SLOT_CLR = 0.05                 #extra per side on slots
 ESTOP = (78.0, 82.0, 22.5)      #x, y, hole dia
 DC_JACK = (-103.0, 30.0, 11.2)  #on back wall: y, z, dia
 USB_SLOT = (54.0, 68.0, 35.0, 47.0)   #back wall: y0,y1,z0,z1
-TT_D = 160.0
+TT_D = TT_D2   #V2: 150 (V1 was 160)
 
 TABS = {  #wall -> tab centre positions along the wall (u)
     'back': [-105.0, 105.0], 'front': [-70.0, 70.0],
@@ -102,16 +102,26 @@ def hexagon_xy(x, y, flats):
     return Polygon([(x+r*math.cos(math.pi/6+k*math.pi/3), y+r*math.sin(math.pi/6+k*math.pi/3)) for k in range(6)])
 
 def turntable_disc(top=False):
+    """V2 hole map, every hole has one job:
+    centre 8mm = screwdriver access to the base servo horn screw; 4 x 3.4 on r8 = horn to turntable screws;
+    4 x (hex top / 4.5 bottom) on the 58mm square = swivel top ring bolts, nuts flush in the top disc;
+    4 x 10mm on r41 = screwdriver access to the swivel bottom ring screws (the top ring is turned 45 deg);
+    4 x 3.4 at the tower foot corners = tower bolts; top disc slot = wire entry under the tower;
+    bottom disc slot = radial wire channel, the wires run hidden between the two discs and drop out past the swivel ring."""
     p = C(0, 0, TT_D)
-    holes = [C(0, 0, 8.0), C(TT_WIRE_HOLE[0], TT_WIRE_HOLE[1], TT_WIRE_HOLE[2])]
+    holes = [C(0, 0, 8.0)]
     for k in range(4):
         a = math.pi/4 + k*math.pi/2; holes.append(C(8*math.cos(a), 8*math.sin(a), 3.4))
     for x in (-29, 29):
         for y in (-29, 29):
-            #top disc: hex pocket so the M4 nut sits flush under the tower foot, bottom disc: plain hole
             holes.append(hexagon_xy(x, y, 7.2) if top else C(x, y, 4.5))
     for (x, y) in [(41, 0), (-41, 0), (0, 41), (0, -41)]: holes.append(C(x, y, 10.0))
     for (x, y) in TOWER_BOLTS: holes.append(C(x, y, 3.4))
+    if top:
+        holes.append(R(*TT_ENTRY))
+    else:
+        x0, y0, x1, y1 = TT_CHANNEL
+        holes.append(R(x0+7, y0, x1, y1).union(C(x0+7, 0, y1-y0)))
     for h in holes: p = p.difference(h)
     return p
 
@@ -152,8 +162,8 @@ def engraves():
     E['top_plate'] = text_lines('TOP PLATE  (this face up)', -150, 105, 6) + arrow(60, -100, 0) + text_lines('FRONT', 84, -102, 5) \
         + text_lines('E-STOP', 66, 100, 4) + text_lines('ELECTRONICS TRAY', -165, 92, 4)
     E['bottom_plate'] = text_lines('BOTTOM PLATE  (this face up)', -150, 105, 6) + arrow(60, -100, 0) + text_lines('FRONT', 84, -102, 5)
-    E['disc_top'] = text_lines('TOP', -12, 52, 6) + arrow(48, 0, 0, 22) + [LineString([(-80, 0), (-74, 0)]), LineString([(74, 0), (80, 0)])]
-    E['disc_bottom'] = text_lines('BOTTOM', -22, 52, 6) + arrow(48, 0, 0, 22)
+    E['disc_top'] = text_lines('TOP V2', -18, 52, 6) + arrow(48, 0, 0, 22) + [LineString([(-74, 0), (-68, 0)]), LineString([(68, 0), (74, 0)])]
+    E['disc_bottom'] = text_lines('BOTTOM V2', -28, 52, 6) + arrow(48, 0, 0, 22)
     E['wall_back'] = text_lines('BACK (outside)', -40, 50, 6) + text_lines('12V', 92, 40, 4) + text_lines('USB', -72, 40, 4)
     E['wall_front'] = text_lines('FRONT (outside)', -42, 50, 6)
     E['wall_side_pos'] = text_lines('LEFT SIDE +Y (outside)', -110, 50, 6)

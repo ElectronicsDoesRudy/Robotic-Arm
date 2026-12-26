@@ -14,7 +14,7 @@ Joint J[4] = {
   {0,  0, 180,  90, 500, 2500},   // base   (+-90 deg about home)
   {1, 10, 170,  90, 500, 2500},   // shoulder: tune lo/hi in stage N
   {2,  5, 175,  90, 500, 2500},   // elbow
-  {4, 90, 140, 115, 500, 2500},   // gripper: 90 = fingers parallel (fully closed), 140 = 50 deg open. NEVER below about 88: fingers hit each other past parallel
+  {4, 40, 140, 90, 500, 2500},    // gripper V2 (MG90S + rack, 1.8:1): 40 = jaws parallel (closed), 140 = about 55 deg open. find the real 'closed' angle in stage N, jaws must not be driven past parallel
 };
 float cur[4], target[4];
 const float MAX_STEP = 2.0;          // deg per 20ms tick = 100 deg/s, keeps current spikes down

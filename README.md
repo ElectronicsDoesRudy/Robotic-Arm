@@ -8,4 +8,15 @@ the issues on this repo go through the approach, the parts and tools, the 3D mod
 
 the render below is the full model in its home pose, which is upper arm straight up and forearm level, w/ the base servo, shoulder and elbow all at 90° on the servo scale.
 
-<img src="docs/images/01_full_home.png" alt="full assembly in the home pose: MDF box w/ electronics tray at the back left, turntable, tower, upper arm, forearm and gear fingers" width="800">
+<img src="docs/images/v2_01_full_home.png" alt="V2 full assembly in the home pose: MDF box w/ electronics tray at the back left, skirt and turntable, flared tower, upper arm, straight forearm and serrated claws" width="800">
+
+### **Versions**
+
+| Version | Date | What changed | Files |
+| --- | --- | --- | --- |
+| V1 | 21 Dec 2026 | first full model: clamshell arm, MDF base, MBO tray, MG996R gripper on top of the forearm | commit 1885121 (all V1 STL, STEP, DXF, 3MF) |
+| V2 (current) | 26 Dec 2026 | from the design 2 sketches: MG90S + rack and pinion gripper w/ serrated claws, straight slim forearm, symmetric tower w/ the wires inside, chamfered foot w/ 4 corner bolts, wires hidden through the turntable, skirt, 150mm turntable where every hole has a job | this commit onward, the folders always hold the latest version |
+
+the issues have a section per version, V1 first and then each improvement, w/ labelled pictures.
+
+<img src="docs/images/v1_vs_v2_full.png" alt="V1 next to V2" width="800">

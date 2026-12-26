@@ -1,4 +1,4 @@
-#robotic arm (no-wrist, 750 AED build) parametric model
+#robotic arm (no-wrist) parametric model, VERSION 2 (from Rudy's design 2 sketches, 26 Dec 2026)
 #units: mm. global frame: X forward, Y left, Z up. rotation axis of base = Z axis through origin.
 #every printed part is built as "layers": an XZ profile (shapely) extruded over a Y range,
 #so every clamshell half prints lying on its outer Y face with no overhangs.
@@ -9,8 +9,14 @@ from shapely.ops import unary_union
 from shapely import affinity
 
 RES = 64  #circle segments
-TOWER_BOLTS = [(46, -18), (46, 18), (-45, -15), (-45, 15)]   #front pair clear of the swivel top ring (square +-38)
-TT_WIRE_HOLE = (-63.0, 0.0, 14.0)   #x, y, dia
+TOWER_BOLTS = [(46, -17), (46, 17), (-46, -17), (-46, 17)]   #V2: 4 bolts at the 4 corners of the tower foot, all outside the swivel ring (square +-38)
+TT_WIRE_HOLE = (-63.0, 0.0, 14.0)   #V1 only (kept for reference)
+TT_ENTRY = (-18.0, -8.0, -9.0, 8.0)   #V2 top disc wire entry slot x0,y0,x1,y1 (under the tower foot slot)
+TT_CHANNEL = (-69.0, -7.0, -13.0, 7.0) #V2 bottom disc radial wire channel, wires run hidden inside the turntable
+TT_D2 = 150.0                         #V2 turntable diameter (was 160)
+#MG90S micro servo (gripper, V2). MEASURE YOURS: these are typical datasheet values
+M9 = dict(sv_L=22.8, sv_W=12.2, sv_Hb=24.0, sv_Htot=28.5, sv_shaft=6.0, sv_flange_len=32.5, sv_flange_t=2.5, sv_flange_z=16.0, horn_gap=0.5)
+GRIP2 = dict(xs=62.0, ys=-9.0, xA=112.0, yA=-5.0, yB=13.0, m=1.0, zp=10, zg=18, x_front=125.0, rack_x0=50.6, rack_len=72.0, pinion_phase=31.0)
 
 #---------------- parameters ----------------
 P = dict(
@@ -138,28 +144,26 @@ def servo_flange_holes(cx_body, cz, along_x=True):
 # TOWER (shoulder inner link, holds DS3235, sits on turntable)
 #=====================================================================
 def tower_layers():
+    """V2: symmetric about the rotation axis (x=0), rear wire duct removed, chamfered flare down to a wide foot."""
     Zs = P['Zs']; zb = P['tt_top']
-    outline = unary_union([rect(-19.5, 13.5, zb, Zs), circ(0, Zs, 21.5).intersection(rect(-19.5, 13.5, Zs-30, Zs+30)), rect(-73, -19.5, zb, 107)])
-    foot = rect(-55, 52, zb, zb+3)
-    #servo vertical, shaft at Zs, 10.2 from top end
+    W = 19.0
+    flare = Polygon([(-40, zb+4), (40, zb+4), (W, zb+28), (-W, zb+28)])
+    outline = unary_union([rect(-W, W, zb, Zs), circ(0, Zs, W+0.5).intersection(rect(-W-1, W+1, Zs-30, Zs+30)), flare])
+    foot = rect(-52, 52, zb, zb+4)
     bz1 = Zs + P['sv_shaft']; bz0 = bz1 - P['sv_L']; bzc = (bz0+bz1)/2
     pocket = rect(-10.3, 10.3, bz0-0.4, bz1+0.4)
-    channel = rect(-16.5, -10.3, zb+3, Zs+12)
-    duct = rect(-70, -16.5, zb+3, 104)
-    cavity = unary_union([pocket, channel, duct])
+    channel = rect(-16.5, -10.3, zb+1, Zs+12)          #wire channel inside the tower, runs down into the foot
+    cavity = unary_union([pocket, channel])
     fl_half = P['sv_flange_len']/2
     flange = rect(-10.3, 10.3, bzc-fl_half-0.3, bzc+fl_half+0.3)
     L = []
-    #-Y wall with boss hole for spline/horn hub
     L.append((Y['wall_lo'], Y['in_lo'], outline.difference(circ(0, Zs, 9.0))))
     L.append((Y['in_lo'], Y['flange_top'], outline.difference(cavity)))
     L.append((Y['flange_top'], Y['split'], outline.difference(cavity.union(flange))))
     L.append((Y['split'], Y['in_hi'], outline.difference(cavity)))
-    #+Y wall with axle hole (press fit)
     L.append((Y['in_hi'], Y['wall_hi'], outline.difference(circ(0, Zs, (P['axle']-0.1)/2))))
-    #foot plate wider than the shell
-    L.append((Y['wall_lo'], Y['wall_hi'], foot))
-    holes = servo_flange_holes(bzc, 0, along_x=False)  #(x,z) with length along Z
+    L.append((Y['wall_lo'], Y['wall_hi'], foot.difference(channel)))
+    holes = servo_flange_holes(bzc, 0, along_x=False)
     return L, holes, bzc
 
 def tower_parts():
@@ -168,16 +172,14 @@ def tower_parts():
     cut_common = []
     #wire window near top on -X side, open across the split plane
     cut_common.append(cbox(-25, -10.3, -15, 15, Zs-3, Zs+13))
-    #duct floor slot over turntable wire hole
-    cut_common.append(cbox(-70, -56, -7, 7, zb-1, zb+3.5))
+    #V2 wire exit through the foot, straight down into the turntable entry slot
+    cut_common.append(cbox(-16.5, -10.3, -8, 8, zb-1, zb+5))
     #cable grooves from servo pocket ends into the side channel (servo lead exits near its bottom face, +Y side)
     cut_common.append(cbox(-16.6, 0, 9, Y['in_hi'], Zs+P['sv_shaft']-P['sv_L']-4.5, Zs+P['sv_shaft']-P['sv_L']+0.5))
     cut_common.append(cbox(-16.6, 0, 9, Y['in_hi'], Zs+P['sv_shaft']-0.5, Zs+P['sv_shaft']+2.5))
     #foot bolts
-    for (x, y) in TOWER_BOLTS:
-        cut_common.append(cyl_z(x, y, zb-1, zb+4, 3.4))
-        if x < -19.5:   #rear bolts sit inside the duct: 7mm hole in the duct roof for the head + hex key
-            cut_common.append(cyl_z(x, y, 100, 110, 7.0))
+    for (x, y) in TOWER_BOLTS:   #M3x16 from the top of the foot ledge, nut under the bottom disc
+        cut_common.append(cyl_z(x, y, zb-1, zb+5, 3.4))
     #recesses for the 4 horn->turntable bolt heads
     for k in range(4):
         a = math.pi/4 + k*math.pi/2
@@ -244,77 +246,92 @@ def upper_parts():
 #=====================================================================
 # FOREARM (inner link at elbow + gripper housing), clamshell split at flange plane
 #=====================================================================
-GR = dict(xg=110.0, y1=-9.5, y2=10.5)   #gear centres (gear1 on servo spline)
+GR = dict(xg=110.0, y1=-9.5, y2=10.5)   #V1 gear centres
 
 def forearm_layers():
-    Ze = P['Ze']
-    deck_top = Ze + 8
-    outline = unary_union([
-        circ(0, Ze, 21.5),
-        Polygon([(0, Ze+13.3), (58, Ze+13.3), (70, deck_top), (130, deck_top), (130, Ze-39.5),
-                 (72, Ze-39.5), (50, Ze-20.5), (0, Ze-20.5)]),
-    ])
-    cavity = outline.buffer(-2.5, join_style=2)
-    #elbow servo: shaft at (0,Ze), body along +X
+    """V2: straight, slim box beam. elbow MG996R stays at the root, MG90S upright behind the gripper drives a rack
+    that turns jaw gear A, gear A turns gear B (the V1 gear idea kept)."""
+    Ze = P['Ze']; G = GRIP2
+    zt, zbm = Ze + 14.0, Ze - 22.0              #straight top and bottom
+    xf = G['x_front']
+    outline = unary_union([circ(0, Ze, 21.5), rect(0, xf, zbm, zt)])
+    cavity = unary_union([outline.buffer(-2.5, join_style=2)])
     bx0 = -P['sv_shaft']; bx1 = bx0 + P['sv_L']; bxc = (bx0+bx1)/2
     fl_half = P['sv_flange_len']/2
-    eblocks = unary_union([rect(-21.5, bx0-0.3, Ze-12, Ze+13.3-2.5),
-                           rect(bx1+0.3, bxc+fl_half+0.3+0.5, Ze-12, Ze+13.3-2.5)])
+    eblocks = unary_union([rect(-21.5, bx0-0.3, Ze-12, Ze+10.8),
+                           rect(bx1+0.3, bxc+fl_half+0.3+0.5, Ze-12, Ze+10.8)])
     eflange = rect(bxc-fl_half-0.3, bxc+fl_half+0.3, Ze-10.3, Ze+10.3)
-    #gripper servo (vertical, shaft up at xg)
-    spline_top = deck_top + 0.5
-    gs_bot = spline_top - P['sv_Htot']
-    gs_fl0 = gs_bot + P['sv_flange_z']; gs_fl1 = gs_fl0 + P['sv_flange_t']
-    gx1 = GR['xg'] + P['sv_shaft']; gx0 = gx1 - P['sv_L']; gxc = (gx0+gx1)/2
-    ledges = unary_union([rect(gxc-fl_half-2.5, gx0-0.3, Ze-37.0, gs_fl0),
-                          rect(gx1+0.3, 127.5, Ze-37.0, gs_fl0)])
-    retain = unary_union([rect(gxc-fl_half-2.5, gx0-0.3, gs_fl1+0.2, deck_top-2.5),
-                          rect(gx1+0.3, 127.5, gs_fl1+0.2, deck_top-2.5)])
-    solid_inside = unary_union([eblocks, ledges, retain]).intersection(outline)
+    solid_inside = eblocks.intersection(outline)
+    front_open = rect(100, xf+5, Ze-2, Ze+11.5)  #jaws swing out here (side walls removed between the top wall and the chin)
     L = []
-    L.append((Y['wall_lo'], Y['in_lo'], outline.difference(circ(0, Ze, 9.0))))
-    L.append((Y['in_lo'], Y['flange_top'], outline.difference(cavity).union(solid_inside)))
-    L.append((Y['flange_top'], Y['split'], outline.difference(cavity).union(solid_inside).difference(eflange)))
-    L.append((Y['split'], Y['in_hi'], outline.difference(cavity).union(solid_inside)))
-    L.append((Y['in_hi'], Y['wall_hi'], outline.difference(circ(0, Ze, (P['axle']-0.1)/2))))
-    ehx = [(x, Ze+dz) for x in (bxc-P['sv_hole_dx']/2, bxc+P['sv_hole_dx']/2) for dz in (-5, 5)]
-    jb = [(gxc-fl_half+1.5, Ze-24), (124, Ze-24), (gxc-fl_half+1.5, deck_top-7), (124, deck_top-7)]
-    info = dict(deck_top=deck_top, spline_top=spline_top, gs=(gx0, gx1, gs_bot, gs_fl0, gs_fl1))
-    return L, ehx + jb, info
+    L.append((Y['wall_lo'], Y['in_lo'], outline.difference(circ(0, Ze, 9.0)).difference(front_open)))
+    L.append((Y['in_lo'], Y['flange_top'], outline.difference(cavity).union(solid_inside).difference(front_open)))
+    L.append((Y['flange_top'], Y['split'], outline.difference(cavity).union(solid_inside).difference(eflange).difference(front_open)))
+    L.append((Y['split'], Y['in_hi'], outline.difference(cavity).union(solid_inside).difference(front_open)))
+    #+Y wall: full 6mm at the elbow (axle press fit), thinned to 2.5 where gear B needs room
+    thin = rect(75, xf+5, Ze-19.5, Ze+11.5)
+    L.append((Y['in_hi'], 23.0, outline.difference(circ(0, Ze, (P['axle']-0.1)/2)).difference(thin).difference(front_open)))
+    L.append((23.0, Y['wall_hi'], outline.difference(circ(0, Ze, (P['axle']-0.1)/2)).difference(front_open)))
+    #MG90S geometry (upright, shaft up at xs,ys, body toward the elbow)
+    sb = Ze - 19.5                                   #servo bottom on the floor
+    x1s = G['xs'] + M9['sv_shaft']; x0s = x1s - M9['sv_L']; xcs = (x0s+x1s)/2
+    f0 = sb + M9['sv_flange_z']; f1 = f0 + M9['sv_flange_t']; fh = M9['sv_flange_len']/2
+    info = dict(zt=zt, zbm=zbm, servo_bot=sb, spline_top=sb+M9['sv_Htot'], case_top=sb+M9['sv_Hb'],
+                gs=(x0s, x1s, f0, f1, xcs, fh), zg0=Ze-1.0, zg1=Ze+11.0)   #jaw part: claw layer Ze-1..Ze+5, gear layer Ze+5..Ze+11 (same level as rack and pinion)
+    return L, info
 
+def forearm_internals(info):
+    """ribs, ledges, posts and the chin, as solids (fused before the clamshell split)."""
+    Ze = P['Ze']; G = GRIP2
+    x0s, x1s, f0, f1, xcs, fh = info['gs']; fl = Ze - 19.5
+    S = []
+    S.append(cbox(40.0, 100.0, -19.6, -16.0, fl, Ze+5.0 - 0.3))                 #rack guide rib, rack slides on its top (stops before the jaw swing zone)
+    S.append(cbox(38.5, x0s-0.3, -16.0, -2.5, fl, f0))                          #MG90S rear ledge under the flange
+    S.append(cbox(x1s+0.3, 80.0, -16.0, -2.5, fl, f0))                          #front ledge
+    S.append(cbox(38.5, x0s-0.3, -16.0, -2.5, f1+0.2, info['case_top']-0.5))    #retainers above the flange
+    S.append(cbox(x1s+0.3, 80.0, -16.0, -2.5, f1+0.2, info['case_top']-0.5))
+    S.append(cbox(x0s, x1s, -2.6, 0.5, fl, Ze-8.0))                             #side stop on the +Y face
+    S.append(cbox(85.0, 122.5, -19.6, 20.6, fl, Ze-8.0))                        #chin: solid lower front, holds the joining bolts
+    for y in (G['yA'], G['yB']):
+        S.append(cyl_z(G['xA'], y, fl, info['zg0']-0.5, 8.0))                   #posts the gears sit on
+    return S
+
+FA_BOLTS = None
 def forearm_parts():
-    L, bolts, info = forearm_layers()
-    Ze = P['Ze']; dt = info['deck_top']
-    common = []
-    #gripper spline/hub hole through deck (crosses split plane)
-    common.append(cyl_z(GR['xg'], GR['y1'], dt-4, dt+1, 15.0))
-    #gear2 pin hole
-    common.append(cyl_z(GR['xg'], GR['y2'], dt-4, dt+1, 3.4))
-    #wire slot to upper arm (bottom, near elbow axle)
-    common.append(cbox(2, 16, -12, 12, Ze-24, Ze-17))
-    #elbow-servo lead groove through the rear flange block
-    common.append(cbox(-21.6, -10.0, 9, Y['in_hi'], Ze-13, Ze-4))
+    L, info = forearm_layers()
+    Ze = P['Ze']; G = GRIP2
+    whole = build_layers(L)
+    whole = whole.fuse(*forearm_internals(info)).clean()
+    x0s, x1s, f0, f1, xcs, fh = info['gs']
+    cs = []
+    cs.append(cbox(2, 16, -12, 12, Ze-24, Ze-17))                               #wire slot down into the upper arm
+    cs.append(cbox(-21.6, -10.0, 9, Y['in_hi'], Ze-13, Ze-4))                   #elbow servo lead groove
+    cs.append(cyl_z(G['xs'], G['ys'], info['zt']-4, info['zt']+1, 6.0))           #screwdriver hole over the pinion screw
+    for y in (G['yA'], G['yB']):                                                #M3x40 gear axles ("pins"), nut trapped in the floor
+        cs.append(cyl_z(G['xA'], y, info['zbm']-1, info['zt']+1, 3.4))
+        cs += prism_xy(hexagon(G['xA'], y, 5.7), info['zbm']-1, info['zbm']+2.5)
+    for x in (x0s - 3.5, x1s + 6.0):                                            #MG90S flange screw pilots (2mm self tappers)
+        cs.append(cyl_z(x, -8.7, f0-6, f1+0.1, 1.6))
+    whole = cut(whole, cs)
+    bxc = -P['sv_shaft'] + P['sv_L']/2
+    ehx = [(x, Ze+dz) for x in (bxc-P['sv_hole_dx']/2, bxc+P['sv_hole_dx']/2) for dz in (-5, 5)]
+    jb = [(41.5, Ze-12), (74.0, Ze-12), (92.0, Ze-14), (104.0, Ze-14)]
     out = {}
-    gx0, gx1, gs_bot, gs_fl0, gs_fl1 = info['gs']; gxc = (gx0+gx1)/2; flh = P['sv_flange_len']/2
-    #stops at the open +Y end of the gripper flange grooves so the servo cannot slide toward +Y
-    stops = [cbox(gxc-flh-2.5, gx0-0.3, 0.6, Y['in_hi']+0.5, gs_fl0-0.5, gs_fl1+0.7),
-             cbox(gx1+0.3, 127.6, 0.6, Y['in_hi']+0.5, gs_fl0-0.5, gs_fl1+0.7)]
     for name, yr in [('forearm_L', (-60, Y['split'])), ('forearm_R', (Y['split'], 60))]:
-        s = build_layers(L, yr)
-        if name == 'forearm_R': s = s.fuse(*stops).clean()
-        cs = list(common)
-        for (x, z) in bolts:
+        s = whole.intersect(cbox(-40, 200, yr[0], yr[1], Ze-60, Ze+60)).clean()
+        hs = []
+        for (x, z) in ehx + jb:
             if name == 'forearm_L':
-                cs.append(cyl_y(x, z, -40, Y['split']+0.01, 3.4))
-                cs.append(cyl_y(x, z, -40, Y['wall_lo']+3.0, 6.2))
+                hs.append(cyl_y(x, z, -40, Y['split']+0.01, 3.4))
+                hs.append(cyl_y(x, z, -40, Y['wall_lo']+3.0, 6.2))
             else:
-                cs.append(cyl_y(x, z, Y['split']-1, Y['split']+12, 3.4))
-                cs += prism_xz(hexagon(x, z, 5.7), Y['split']-1, Y['split']+2.6)
-        out[name] = cut(s, cs)
+                hs.append(cyl_y(x, z, Y['split']-1, Y['split']+12, 3.4))
+                hs += prism_xz(hexagon(x, z, 5.7), Y['split']-1, Y['split']+2.6)
+        out[name] = cut(s, hs)
     return out, info
 
 #=====================================================================
-# GRIPPER gears + fingers (printed flat), spacer, TPU pads
+# GRIPPER V2: jaw gears (18T m1) w/ serrated claws, MG90S pinion (10T), rack
 #=====================================================================
 def involute_gear(z=20, m=1.0, pa=20.0, steps=8):
     rp = z*m/2; ra = rp + m; rf = rp - 1.25*m; rb = rp*math.cos(math.radians(pa))
@@ -333,7 +350,6 @@ def involute_gear(z=20, m=1.0, pa=20.0, steps=8):
             flank.append((r, th))
         left = [(r*math.cos(c-th), r*math.sin(c-th)) for r, th in flank]
         right = [(r*math.cos(c+th), r*math.sin(c+th)) for r, th in reversed(flank)]
-        #root
         rr = max(rf, 0.1)
         a0 = c - half_tooth_ang - 0.02
         pts.append((rr*math.cos(a0), rr*math.sin(a0)))
@@ -342,28 +358,70 @@ def involute_gear(z=20, m=1.0, pa=20.0, steps=8):
         pts.append((rr*math.cos(a1), rr*math.sin(a1)))
     return Polygon(pts).buffer(0).buffer(-0.1)   #0.1mm off every flank = about 0.2mm backlash for printed teeth
 
+def rack_profile(m=1.0, length=72.0, back=3.5, pa=20.0):
+    """teeth face +Y, pitch line at y=0, x from 0 to length"""
+    p = math.pi*m; t = math.tan(math.radians(pa))
+    hw_p = p/4 - 0.1                                  #0.1 backlash per flank
+    pts = [(0, -1.25*m - back)]
+    n = int(length // p)
+    x = 0.0
+    pts.append((0, -1.25*m))
+    for k in range(n):
+        c = (k + 0.5)*p
+        pts += [(c - hw_p - 1.25*m*t, -1.25*m), (c - hw_p + m*t, m), (c + hw_p - m*t, m), (c + hw_p + 1.25*m*t, -1.25*m)]
+    pts += [(length, -1.25*m), (length, -1.25*m - back)]
+    return Polygon(pts).buffer(0)
+
+def claw_profile(mirror=False):
+    """jaw A in its gear frame: arm along +X, closes toward +Y. serrated inner edge, tapered outer edge."""
+    pts = [(-2, -7.5), (14, -5.0), (40, -2.0), (63, 3.0), (66, 6.0), (64, 8.5)]
+    #serrations on the inner edge from x=62 back to x=16
+    x = 62.0; up = True
+    teeth = []
+    while x > 16:
+        teeth.append((x, 8.5 if up else 6.5)); x -= 2.0; up = not up
+    pts += teeth + [(14, 8.0), (6, 8.0), (-2, 7.5)]
+    poly = Polygon(pts).buffer(0)
+    if mirror: poly = affinity.scale(poly, 1, -1, origin=(0, 0))
+    return poly
+
 def gripper_parts():
+    G = GRIP2; m = G['m']
+    gear = involute_gear(G['zg'], m)
+    out = {}
+    for name in ('jaw_gear_A', 'jaw_gear_B'):
+        mir = name.endswith('B')
+        gg = affinity.rotate(gear, 180.0/G['zg'], origin=(0, 0)) if mir else gear   #half pitch so A and B mesh
+        claw = claw_profile(mir)
+        tall = claw.intersection(rect(23, 80, -20, 20))
+        #claw layer on the bed (0..5.5, 0.5 under the rack) w/ a hub disc, gear on top (6..12, level w/ rack and pinion), taller grip face outside the housing (0..14)
+        s = fuse(prism_xy(claw.union(circ(0, 0, 8.0)), 0, 5.5) + prism_xy(circ(0, 0, 7.6), 5.4, 6.1) + prism_xy(gg, 6, 12) + prism_xy(tall, 0, 14))
+        out[name] = cut(s, [cyl_z(0, 0, -1, 15, 3.5)])
+    pin = involute_gear(G['zp'], m)
+    p = fuse(prism_xy(pin, 0, 6) + prism_xy(circ(0, 0, 4.2), 0, 6))
+    out['servo_pinion_10T'] = cut(p, [cyl_z(0, 0, -1, 7, 4.7), cyl_z(0, 0, 4.5, 7, 4.6)])   #spline press fit + M2 screw head
+    out['rack'] = fuse(prism_xy(rack_profile(m, G['rack_len']), 0, 6))
+    return out
+
+#V1 gripper kept for the version comparison renders
+def gripper_parts_v1():
     gear = involute_gear()
-    arm = rect(-6, 70, -4, 4)            #finger along +X in local frame (XY plane here)
-    pad_zone = None
+    arm = rect(-6, 70, -4, 4)
     out = {}
     for name in ('gear_finger_A', 'gear_finger_B'):
-        gg = gear if name == 'gear_finger_A' else affinity.rotate(gear, 9.0, origin=(0, 0))  #half-pitch so mirrored fingers mesh
-        g = prism_xy(gg, 0, 6)
-        a = prism_xy(arm, 0, 10)
-        s = fuse(g + a)
-        cs = []
-        if name == 'gear_finger_A':      #on servo horn: centre access + 4 holes r=7.5
-            cs.append(cyl_z(0, 0, -1, 11, 6.5))
-            for k in range(4):
-                an = math.pi/4 + k*math.pi/2
-                cs.append(cyl_z(7.5*math.cos(an), 7.5*math.sin(an), -1, 11, 3.2))
-        else:                            #idler on M3 shoulder: plain bore
-            cs.append(cyl_z(0, 0, -1, 11, 3.5))
-        out[name] = cut(s, cs)
-    out['gear_spacer'] = cut(fuse(prism_xy(circ(0, 0, 4.5), 0, 4.0)), [cyl_z(0, 0, -1, 5, 3.5)])
-    out['tpu_pad'] = fuse(prism_xy(rect(0, 30, 0, 3), 0, 10))
+        gg = gear if name == 'gear_finger_A' else affinity.rotate(gear, 9.0, origin=(0, 0))
+        s = fuse(prism_xy(gg, 0, 6) + prism_xy(arm, 0, 10))
+        out[name] = s
     return out
+
+#=====================================================================
+# BASE SKIRT (V2): printed ring glued on the top plate, hides the swivel plate and the wires under the turntable
+#=====================================================================
+def base_skirt():
+    pt = P['plate_top']
+    ring = circ(0, 0, 73.0).difference(circ(0, 0, 71.0))
+    foot = circ(0, 0, 76.0).difference(circ(0, 0, 70.6))
+    return fuse(prism_xy(foot, pt, pt+1.5) + prism_xy(ring, pt, pt+9.0))
 
 #=====================================================================
 # BASE SERVO MOUNT (drops into top-plate hole, flange clamped under swivel ring)
@@ -452,25 +510,26 @@ def corner_blocks():
 #=====================================================================
 # simple stand-ins for bought parts (assembly/render only)
 #=====================================================================
-def servo_dummy(shaft_xyz, shaft_dir, length_dir):
+def servo_dummy(shaft_xyz, shaft_dir, length_dir, D=None, horn=True):
     """box servo + spline cylinder. shaft_dir/length_dir unit vectors (axis tuples)."""
     import numpy as np
+    D = D or P
     sd = np.array(shaft_dir, float); ld = np.array(length_dir, float); wd = np.cross(sd, ld)
     S = np.array(shaft_xyz, float)
-    bot_c = S - sd*P['sv_Htot'] + ld*(P['sv_L']/2 - P['sv_shaft'])
+    bot_c = S - sd*D['sv_Htot'] + ld*(D['sv_L']/2 - D['sv_shaft'])
     #body box via makeBox in local then transform: build from 8 corners as hull is overkill; use loft of rect
-    hL, hW = P['sv_L']/2, P['sv_W']/2
+    hL, hW = D['sv_L']/2, D['sv_W']/2
     def pt(a, b, c): return cq.Vector(*(bot_c + ld*a + wd*b + sd*c))
     base = cq.Wire.makePolygon([pt(-hL,-hW,0), pt(hL,-hW,0), pt(hL,hW,0), pt(-hL,hW,0)], close=True)
-    body = cq.Solid.extrudeLinear(cq.Face.makeFromWires(base), cq.Vector(*(sd*P['sv_Hb'])))
-    fl0 = bot_c + sd*P['sv_flange_z']
-    hf = P['sv_flange_len']/2
+    body = cq.Solid.extrudeLinear(cq.Face.makeFromWires(base), cq.Vector(*(sd*D['sv_Hb'])))
+    fl0 = bot_c + sd*D['sv_flange_z']
+    hf = D['sv_flange_len']/2
     def pf(a, b, c): return cq.Vector(*(fl0 + ld*a + wd*b + sd*c))
     fb = cq.Wire.makePolygon([pf(-hf,-hW,0), pf(hf,-hW,0), pf(hf,hW,0), pf(-hf,hW,0)], close=True)
-    flange = cq.Solid.extrudeLinear(cq.Face.makeFromWires(fb), cq.Vector(*(sd*P['sv_flange_t'])))
-    spl = cq.Solid.makeCylinder(6.5, P['sv_Htot']-P['sv_Hb'], cq.Vector(*(S - sd*(P['sv_Htot']-P['sv_Hb']))), cq.Vector(*sd))
-    horn = cq.Solid.makeCylinder(12.5, 3.0, cq.Vector(*(S + sd*(P['horn_gap']-3.0))), cq.Vector(*sd))
-    return body.fuse(flange, spl, horn).clean()
+    flange = cq.Solid.extrudeLinear(cq.Face.makeFromWires(fb), cq.Vector(*(sd*D['sv_flange_t'])))
+    spl = cq.Solid.makeCylinder(6.5 if D is P else 2.4, D['sv_Htot']-D['sv_Hb'], cq.Vector(*(S - sd*(D['sv_Htot']-D['sv_Hb']))), cq.Vector(*sd))
+    hdisc = cq.Solid.makeCylinder(12.5, 3.0, cq.Vector(*(S + sd*(D['horn_gap']-3.0))), cq.Vector(*sd))
+    return body.fuse(flange, spl, hdisc).clean() if horn else body.fuse(flange, spl).clean()
 
 #=====================================================================
 # HORN SPACERS (shoulder): fill the gap if the DS3235 flange top to horn face is shorter than the MG996R's 17.1mm
